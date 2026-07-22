@@ -10,3 +10,11 @@ driver = GraphDatabase.driver(
         db_config.neo4j_password,
     ),
 )
+
+
+def get_driver():
+    return driver
+
+
+def close_driver():
+    driver.close()

@@ -9,7 +9,9 @@ from backend.app.models.mixins import TimestampMixin
 class Sensor(TimestampMixin, Base):
     __tablename__ = "sensors"
 
-    sensor_id: Mapped[int] = mapped_column(primary_key=True)
+    sensor_id: Mapped[int] = mapped_column(
+        primary_key=True,
+    )
 
     sensor_type: Mapped[str] = mapped_column(
         String(50),
@@ -41,4 +43,5 @@ class Sensor(TimestampMixin, Base):
 
     machine: Mapped["Machine"] = relationship(
         back_populates="sensors",
+        lazy="selectin",
     )

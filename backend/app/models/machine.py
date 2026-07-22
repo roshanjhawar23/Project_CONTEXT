@@ -34,7 +34,7 @@ class Machine(TimestampMixin, Base):
     last_service: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-    )
+                )
 
     next_service: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
