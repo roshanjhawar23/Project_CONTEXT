@@ -352,29 +352,6 @@ Every decision contains:
 - Confidence score
 - Recommended response
 
-# Application Screenshots
-
-## Operational Dashboard
-
-(Add screenshot here)
-
-
----
-
-## Knowledge Graph Explorer
-
-(Add screenshot here)
-
-
----
-
-## Incident Investigation
-
-(Add screenshot here)
-
-
----
-
 # 🛠️ Technology Stack
 
 
