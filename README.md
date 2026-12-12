@@ -1,565 +1,108 @@
-#  PROJECT_CONTEXT
+# Project_CONTEXT
 
-## Turning Industrial Data Into Real-Time Safety Decisions
-
-### AI-Powered Industrial Safety Intelligence Platform
-
-
-PROJECT_CONTEXT is an AI-driven operational intelligence platform that understands relationships between industrial assets, workers, sensors, permits, and maintenance data to detect risks, explain incidents, and recommend actions.
-
-Unlike traditional monitoring systems that only generate alerts, PROJECT_CONTEXT understands **why an incident happens** and provides an explainable response.
-
----
-
-## Project status
+**An operational context engine for industrial safety.** It pulls machine, sensor, worker, permit, maintenance and shift data into one model so an incident can be examined with its surrounding context, not as an isolated alarm.
 
 [![CI](https://github.com/roshanjhawar23/Project_CONTEXT/actions/workflows/ci.yml/badge.svg)](https://github.com/roshanjhawar23/Project_CONTEXT/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11+-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.139-009688)
+![React](https://img.shields.io/badge/React-TypeScript-61dafb)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791)
+![Neo4j](https://img.shields.io/badge/Neo4j-graph-008CC1)
 
-**Implemented**
+## The idea
 
-- FastAPI backend (`/api/v1`) with health, data-fusion, permits, incidents, context, reasoning, decision, attention and dashboard routes.
-- PostgreSQL data model (machines, workers, zones, sensors, permits, maintenance, shifts, incidents, alerts) with Alembic migrations.
-- Data-fusion pipeline: CSV, Excel and TXT adapters, schema mapping, validation and de-duplication, with loaders for PostgreSQL and Neo4j.
-- Knowledge-graph ontology and sample Cypher; React + TypeScript operator dashboard.
-- Sensor data from the public NASA turbofan dataset (FD001 sample included in `datasets/`; see `datasets/README.md` for the rest).
-- Automated tests and CI (`pytest -q tests`).
+A traditional alarm says "Boiler-02 temperature high". An operator then has to work out who was nearby, whether the work permit was valid and when the machine was last serviced, across separate systems. Project_CONTEXT stores those facts together and links them, so the answer to "why did this happen and who is affected" is one query away.
 
-**Not yet built**
+## Architecture
 
-- Live CCTV and SCADA ingestion. These are planned; today the sources are file imports.
-- Model-based reasoning. The reasoning and decision routes currently return aggregated operational context for the dashboard; the explanation examples below describe the target behaviour.
-
----
-
-#  The Problem
-
-Modern industrial plants generate enormous amounts of operational data:
-
-- IoT sensor streams
-- Machine health data
-- Worker activity
-- Safety permits
-- Maintenance records
-- Incident reports
-
-However, this information exists in disconnected systems.
-
-Traditional systems answer:
-
-> "What happened?"
-
-Example:
-
-```
-Temperature exceeded 96°C
+```mermaid
+flowchart LR
+  F[CSV files<br/>sensors, permits, maintenance, shifts] --> A[Data-fusion pipeline<br/>adapters · schema mapper · validators · de-duplication]
+  A --> PG[(PostgreSQL<br/>entities and records)]
+  A --> N4[(Neo4j<br/>relationship graph)]
+  PG --> API[FastAPI service<br/>/api/v1]
+  N4 --> API
+  API --> UI[React + TypeScript dashboard]
 ```
 
-But operators need to know:
+## What is implemented
 
-```
-Why did this happen?
-
-Who is affected?
-
-What conditions caused this?
-
-What action should be taken?
-```
-
-This lack of operational context leads to:
-
-- Delayed decision-making
-- Safety risks
-- Equipment failures
-- Human dependency
-- Inefficient incident investigation
-
-
-#  Our Solution
-
-PROJECT_CONTEXT introduces an **Operational Context Engine** that connects industrial data sources and converts raw events into actionable intelligence.
-
-
-The platform follows:
-
-```
-Industrial Data
-
-      ↓
-
-Context Understanding
-
-      ↓
-
-Knowledge Graph
-
-      ↓
-
-AI Reasoning
-
-      ↓
-
-Decision Recommendation
-```
-
-
-The system moves industrial safety from:
-
-```
-Reactive Monitoring
-```
-
-to:
-
-```
-Predictive Operational Intelligence
-```
-
-
-#  Why PROJECT_CONTEXT Is Different
-
-## Traditional Systems
-
-A traditional alarm system says:
-
-```
-Boiler Temperature High
-```
-
-## PROJECT_CONTEXT
-
-Our AI explains:
-
-```
-Boiler-02 temperature exceeded safe limits
-
-because:
-
-✓ Worker W104 entered Zone B
-✓ Work permit was expired
-✓ Preventive maintenance was overdue
-✓ Sensor readings showed abnormal behaviour
-
-Recommended Action:
-
-✓ Shutdown Boiler-02
-✓ Notify supervisor
-✓ Dispatch safety team
-✓ Verify worker evacuation
-```
-
-The focus is not only detection.
-
-The focus is:
-
-## Understanding Context + Explaining Decisions
-
-
-#  System Architecture
-
-
-```
-                Industrial Data Sources
-
-        Sensors      Machines      Workers
-            |            |            |
-            |            |            |
-            ---------------------------
-                         |
-                         ↓
-
-              Data Fusion Layer
-
-                         |
-                         ↓
-
-          Operational Context Engine
-
-                         |
-                         ↓
-
-              Knowledge Graph
-
-                         |
-                         ↓
-
-             AI Reasoning Engine
-
-                         |
-                         ↓
-
-              Decision Engine
-
-                         |
-                         ↓
-
-             Operator Dashboard
-```
-
-
-#  Core Intelligence Modules
-
-## 1. Operational Context Engine
-
-The core layer responsible for understanding relationships between events.
-
-It combines:
-
-- Machine status
-- Sensor values
-- Worker location
-- Permit conditions
-- Maintenance history
-
-Example:
-
-```
-Worker + Permit + Machine + Sensor
-                ↓
-          Operational Context
-```
-
-#  2. Knowledge Graph Engine
-
-
-PROJECT_CONTEXT represents industrial entities and their relationships using a knowledge graph.
-
-Example:
-
-```
-Worker W104
-
-     |
-Entered
-
-     ↓
-
-Zone B
-
-     |
-Near
-
-     ↓
-
-Boiler-02
-
-     |
-High Temperature
-
-     ↓
-
-Incident INC-1024
-```
-
-The Knowledge Graph enables:
-
-- Relationship discovery
-- Root cause analysis
-- Incident reconstruction
-- Context-based reasoning
-
-#  3. AI Reasoning Engine
-
-
-The AI reasoning layer analyzes multiple evidence sources and generates explainable conclusions.
-
-Example:
-
-```
-Risk Level: CRITICAL
-
-AI Confidence: 96%
-
-Evidence:
-
-✓ Temperature exceeded threshold
-✓ Permit validation failed
-✓ Worker inside hazardous area
-✓ Maintenance overdue
-```
-
-The system avoids black-box decisions by showing:
-
-- Evidence
-- Reasoning
-- Confidence
-- Recommended actions
-
-
-#  4. Decision Engine
-
-The decision engine converts AI insights into operational actions.
-
-Example:
-
-```
-AI Recommendation:
-
-1. Shutdown Boiler-02
-
-2. Notify Shift Supervisor
-
-3. Dispatch Safety Team
-
-4. Verify Worker Evacuation
-
-5. Schedule Emergency Maintenance
-```
-
-#  Key Features
-
-##  Operational Dashboard
-
-Provides real-time visibility of:
-
-- Machine health
-- Worker activity
-- Active incidents
-- AI confidence
-- System status
-- Operational metrics
-
-
-##  AI Incident Investigation
-
-Automatically reconstructs incidents using:
-
-- Evidence collection
-- Context analysis
-- Timeline reconstruction
-- Risk evaluation
-- AI explanation
-
-## Interactive Knowledge Graph
-
-
-Visualizes relationships between:
-
-- Machines
-- Workers
-- Sensors
-- Permits
-- Maintenance
-- Incidents
-
-
-##  Explainable AI
-
-Every decision contains:
-
-- Reason
-- Evidence
-- Confidence score
-- Recommended response
-
-# 🛠️ Technology Stack
-
-
-## Frontend
-
-| Technology | Purpose |
+| Area | Details |
 |---|---|
-| React.js | User Interface |
-| TypeScript | Type Safety |
-| Tailwind CSS | Modern Styling |
-| React Flow | Knowledge Graph Visualization |
-| Recharts | Data Visualization |
-| React Router | Application Routing |
-| Axios | API Communication |
+| **API** | FastAPI service with 41 endpoints under `/api/v1`: health, database, data-fusion, dashboard, context, incidents, permits, attention, reasoning and decision. |
+| **Data model** | PostgreSQL entities for machines, workers, zones, sensors, permits, maintenance, shifts, incidents and alerts, with Alembic migrations, repositories and services. |
+| **Data fusion** | CSV adapter, schema mapper, validators and de-duplication, with loaders for PostgreSQL and Neo4j. |
+| **Dashboard** | React + TypeScript pages for the dashboard, machines, zones, incidents, incident investigation, context explorer and knowledge graph. |
+| **Sample data** | Public NASA turbofan engine dataset in `datasets/raw/nasa_turbofan` for sensor-style data. |
+| **Quality** | pytest suite and GitHub Actions CI. |
 
+## Not built yet
 
-## Backend
+- Live CCTV and SCADA ingestion. Data currently arrives through file imports.
+- Excel and TXT import adapters (the files exist but are empty).
+- Model-based reasoning. The reasoning and decision endpoints currently return aggregated operational context for the dashboard; they do not yet run a model.
+- Authentication and role-based access.
+- Containerisation (no Dockerfile or compose file yet).
 
-| Technology | Purpose |
-|---|---|
-| FastAPI | Backend API |
-| Python | Core Logic |
-| PostgreSQL | Database |
-| Neo4j | Knowledge Graph |
-| SQLAlchemy | Database ORM |
-| Pydantic | Data Validation |
+## Quick start
 
-
----
-
-# 📂 Project Structure
-```
-PROJECT_CONTEXT
-
-│
-├── backend
-│
-│   ├── app
-│   │
-│   ├── core
-│   │   ├── context_engine
-│   │   ├── reasoning_engine
-│   │   ├── attention_engine
-│   │   └── decision_engine
-│   │
-│   ├── database
-│   │
-│   └── knowledge_graph
-│
-│
-├── frontend
-│
-│   ├── src
-│   │
-│   ├── components
-│   │
-│   ├── pages
-│   │
-│   ├── services
-│   │
-│   └── hooks
-│
-│
-└── README.md
-```
-
-# ⚙️ Installation
-
-## Backend
-
-Clone repository:
+You need Python 3.11+, Node 20+, a PostgreSQL database and a Neo4j instance.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/roshanjhawar23/Project_CONTEXT.git
+cd Project_CONTEXT
 
-cd PROJECT_CONTEXT/backend
-```
-
-
-Create environment:
-
-```bash
+# Backend (run from the repository root)
 python -m venv .venv
-```
-
-
-Activate:
-
-Windows:
-
-```bash
-.venv\Scripts\activate
-```
-
-
-Install dependencies:
-
-```bash
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-
-Run server:
-
-```bash
+cp .env.example .env               # then set your PostgreSQL and Neo4j credentials
+alembic upgrade head
 python -m uvicorn backend.app.main:app --reload
 ```
 
-Backend:
-
-```
-http://127.0.0.1:8000
-```
-
-
----
-
-## Frontend
-
-Navigate:
+The API runs at <http://127.0.0.1:8000> with interactive docs at `/docs`.
 
 ```bash
+# Frontend
 cd frontend
-```
-
-Install packages:
-
-```bash
 npm install
+npm run dev                        # http://localhost:5173
 ```
 
-Run:
+## Tests
 
 ```bash
-npm run dev
+pip install -r requirements.txt -r requirements-dev.txt
+pytest -q tests
 ```
 
-Frontend:
+The tests need no running database: they check that the API starts, the health routes respond, and the dashboard context aggregates correctly on an empty in-memory database.
 
-```
-http://localhost:5173
-```
+## Project layout
 
-# 🔄 Demo Workflow
-
-```
-1. Open Operational Dashboard
-
-          ↓
-
-2. Detect abnormal machine condition
-
-          ↓
-
-3. AI correlates:
-   - Sensor data
-   - Worker presence
-   - Permit status
-   - Maintenance history
-
-          ↓
-
-4. Knowledge Graph reveals relationships
-
-          ↓
-
-5. AI explains incident
-
-          ↓
-
-6. Decision Engine recommends action
+```text
+backend/app/
+  api/          FastAPI routers
+  models/       SQLAlchemy entities
+  repositories/ database access
+  services/     business logic and context building
+  core/data_fusion/   adapters, mapping, validation, loaders
+  db/           PostgreSQL and Neo4j connections
+alembic/        database migrations
+frontend/src/   React + TypeScript dashboard
+tests/          pytest suite
+datasets/       NASA turbofan sample data
 ```
 
-#  Future Scope
+## Roadmap
 
-## Industrial Integration
+1. Real knowledge-graph queries behind the context and investigation endpoints.
+2. Excel/TXT adapters and a seed script for demo data.
+3. Containerised setup with Docker Compose.
+4. Authentication, then model-assisted incident explanation.
 
-- SCADA integration
-- Real-time IoT streaming
-- Industrial protocols
+## License
 
-## Advanced AI
-
-- Predictive maintenance
-- Computer vision safety monitoring
-- Digital twin integration
-
-## Enterprise Deployment
-
-- Multi-plant monitoring
-- Cloud deployment
-- Large-scale industrial intelligence
-
-
-# 🏆 Vision
-
-
-PROJECT_CONTEXT aims to create safer industries by transforming disconnected operational data into explainable intelligence.
-
-
-The future of industrial safety is not more alarms.
-
-It is:
-
-# Context-Aware AI Decision Making
-
----
-
-## Built For
-
-AI + Industrial Automation + Safety Intelligence
+MIT. See [LICENSE](LICENSE).
