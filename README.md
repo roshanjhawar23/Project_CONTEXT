@@ -21,7 +21,7 @@ Unlike traditional monitoring systems that only generate alerts, PROJECT_CONTEXT
 - PostgreSQL data model (machines, workers, zones, sensors, permits, maintenance, shifts, incidents, alerts) with Alembic migrations.
 - Data-fusion pipeline: CSV, Excel and TXT adapters, schema mapping, validation and de-duplication, with loaders for PostgreSQL and Neo4j.
 - Knowledge-graph ontology and sample Cypher; React + TypeScript operator dashboard.
-- Sensor data from the public NASA turbofan dataset (`datasets/raw/nasa_turbofan`).
+- Sensor data from the public NASA turbofan dataset (FD001 sample included in `datasets/`; see `datasets/README.md` for the rest).
 - Automated tests and CI (`pytest -q tests`).
 
 **Not yet built**
