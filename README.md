@@ -11,6 +11,26 @@ Unlike traditional monitoring systems that only generate alerts, PROJECT_CONTEXT
 
 ---
 
+## Project status
+
+[![CI](https://github.com/roshanjhawar23/Project_CONTEXT/actions/workflows/ci.yml/badge.svg)](https://github.com/roshanjhawar23/Project_CONTEXT/actions/workflows/ci.yml)
+
+**Implemented**
+
+- FastAPI backend (`/api/v1`) with health, data-fusion, permits, incidents, context, reasoning, decision, attention and dashboard routes.
+- PostgreSQL data model (machines, workers, zones, sensors, permits, maintenance, shifts, incidents, alerts) with Alembic migrations.
+- Data-fusion pipeline: CSV, Excel and TXT adapters, schema mapping, validation and de-duplication, with loaders for PostgreSQL and Neo4j.
+- Knowledge-graph ontology and sample Cypher; React + TypeScript operator dashboard.
+- Sensor data from the public NASA turbofan dataset (`datasets/raw/nasa_turbofan`).
+- Automated tests and CI (`pytest -q tests`).
+
+**Not yet built**
+
+- Live CCTV and SCADA ingestion. These are planned; today the sources are file imports.
+- Model-based reasoning. The reasoning and decision routes currently return aggregated operational context for the dashboard; the explanation examples below describe the target behaviour.
+
+---
+
 #  The Problem
 
 Modern industrial plants generate enormous amounts of operational data:
