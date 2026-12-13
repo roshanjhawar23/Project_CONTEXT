@@ -29,12 +29,43 @@ jobs:
           curl -fsS http://localhost:8000/api/v1/health
       - name: Check the demo data is served
         run: |
-          curl -fsS http://localhost:8000/api/v1/dashboard/ | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['machines']==8 and d['workers']==10 and d['incidents']==3, d; print('dashboard ok', d['machines'], d['workers'], d['incidents'])"
-          curl -fsS http://localhost:8000/api/v1/incidents/ | python3 -c "import sys,json; d=json.load(sys.stdin); n=len(d if isinstance(d,list) else d.get('items', d)); assert n==3, n; print('incidents ok', n)"
-          curl -fsS http://localhost:8000/api/v1/context/machine/1 | python3 -c "import sys,json; d=json.load(sys.stdin); assert d['machine']['machine_code']=='BLR-01'; assert len(d['sensors'])==2; print('machine context ok')"
+          python3 - <<'PY'
+          import json, urllib.request
+          def get(path):
+              with urllib.request.urlopen("http://localhost:8000/api/v1" + path) as r:
+                  return json.load(r)
+          d = get("/dashboard/")
+          assert (d["machines"], d["workers"], d["incidents"]) == (8, 10, 3), d
+          assert {z["system"]: z["status"] for z in d["system_health"]}["Boiler Section"] == "Critical"
+          assert d["insights"][0]["title"] == "Hot work while equipment is outside limits"
+          assert len(get("/incidents/")) == 3
+          assert len(get("/machines/")) == 8 and len(get("/zones/")) == 4
+          inv = get("/incidents/1/investigation")
+          assert inv["findings"][0]["rule"] == "hot_work_near_abnormal_equipment", inv["findings"][0]
+          assert get("/context/machine/1")["machine"]["machine_code"] == "BLR-01"
+          g = get("/context/graph")
+          assert len(g["nodes"]) > 30 and len(g["edges"]) > 30
+          assert len(get("/permits/")) == 4
+          print("API checks passed")
+          PY
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color
       - name: Tear down
         if: always()
         run: docker compose down -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build

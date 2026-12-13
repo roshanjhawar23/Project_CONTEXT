@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_db
 from backend.app.services.context_service import ContextService
+from backend.app.utils.serialize import to_jsonable
 
 router = APIRouter(
     prefix="/reasoning",
@@ -13,7 +14,7 @@ router = APIRouter(
 
 
 def get_service(db: Session) -> ContextService:
-    return ContextService(db)
+    return ContextService()
 
 
 @router.get("/health")
@@ -59,7 +60,7 @@ def machine_reasoning(
             detail="Machine not found.",
         )
 
-    return result
+    return to_jsonable(result)
 
 
 @router.get("/worker/{worker_id}")
@@ -83,7 +84,7 @@ def worker_reasoning(
             detail="Worker not found.",
         )
 
-    return result
+    return to_jsonable(result)
 
 
 @router.get("/zone/{zone_id}")
@@ -107,4 +108,4 @@ def zone_reasoning(
             detail="Zone not found.",
         )
 
-    return result
+    return to_jsonable(result)

@@ -1,199 +1,107 @@
-import {
-    AlertTriangle,
-    BrainCircuit,
-    Factory,
-    ShieldCheck,
-    User,
-    Workflow
-} from "lucide-react";
+import { useState } from "react";
+import { BrainCircuit } from "lucide-react";
+
+import QueryState from "@/components/common/QueryState";
+import { useZoneContext, useZones } from "@/hooks/useOperations";
+import { badgeStyle, severityStyle, titleCase } from "@/utils/format";
 
 const ContextExplorer = () => {
+    const zonesQuery = useZones();
+    const [selected, setSelected] = useState<number | null>(null);
+
+    const zones = zonesQuery.data ?? [];
+    const zoneId = selected ?? zones[0]?.zone_id ?? null;
+    const zone = zones.find((z) => z.zone_id === zoneId);
+    const context = useZoneContext(zoneId);
+
     return (
         <div className="space-y-6">
-
-            {/* Header */}
-
             <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
                 <div className="flex items-center gap-4">
-
-                    <BrainCircuit
-                        size={34}
-                        className="text-primary"
-                    />
-
+                    <BrainCircuit size={34} className="text-primary" />
                     <div>
-
-                        <h1 className="text-3xl font-bold text-text-primary">
-                            Context Explorer
-                        </h1>
-
+                        <h1 className="text-3xl font-bold text-text-primary">Context Explorer</h1>
                         <p className="mt-2 text-text-secondary">
-                            Explore the complete operational context generated
-                            by the AI Context Engine.
+                            Pick a zone to see everything connected to it: people, permits, incidents and the rule-based findings.
                         </p>
-
                     </div>
-
                 </div>
-
             </div>
 
-            {/* Summary Cards */}
-
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-
-                <div className="content-card">
-
-                    <User
-                        className="mb-4 text-blue-600"
-                        size={30}
-                    />
-
-                    <h3 className="font-semibold">
-                        Worker Context
-                    </h3>
-
-                    <p className="mt-2 text-sm text-text-secondary">
-                        Active shift, permits, safety compliance,
-                        assigned machines and recent activities.
-                    </p>
-
+            <QueryState isLoading={zonesQuery.isLoading} error={zonesQuery.error}>
+                <div className="flex flex-wrap gap-2">
+                    {zones.map((z) => (
+                        <button
+                            key={z.zone_id}
+                            onClick={() => setSelected(z.zone_id)}
+                            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                                z.zone_id === zoneId
+                                    ? "border-primary bg-primary text-white"
+                                    : "border-border bg-surface hover:border-primary"
+                            }`}
+                        >
+                            {z.zone_name}
+                        </button>
+                    ))}
                 </div>
 
-                <div className="content-card">
-
-                    <Factory
-                        className="mb-4 text-green-600"
-                        size={30}
-                    />
-
-                    <h3 className="font-semibold">
-                        Machine Context
-                    </h3>
-
-                    <p className="mt-2 text-sm text-text-secondary">
-                        Current health, maintenance schedule,
-                        sensor readings and production status.
-                    </p>
-
-                </div>
-
-                <div className="content-card">
-
-                    <Workflow
-                        className="mb-4 text-orange-600"
-                        size={30}
-                    />
-
-                    <h3 className="font-semibold">
-                        Zone Context
-                    </h3>
-
-                    <p className="mt-2 text-sm text-text-secondary">
-                        Equipment, workers, permits,
-                        incidents and environmental conditions.
-                    </p>
-
-                </div>
-
-                <div className="content-card">
-
-                    <ShieldCheck
-                        className="mb-4 text-violet-600"
-                        size={30}
-                    />
-
-                    <h3 className="font-semibold">
-                        Decision Readiness
-                    </h3>
-
-                    <p className="mt-2 text-sm text-text-secondary">
-                        Overall confidence score before
-                        operational decisions are executed.
-                    </p>
-
-                </div>
-
-            </div>
-
-            {/* AI Reasoning */}
-
-            <div className="content-card">
-
-                <div className="mb-5 flex items-center gap-3">
-
-                    <BrainCircuit
-                        className="text-primary"
-                        size={26}
-                    />
-
-                    <h2 className="text-xl font-semibold">
-                        AI Context Summary
-                    </h2>
-
-                </div>
-
-                <div className="space-y-4">
-
-                    <div className="rounded-lg border border-slate-200 p-4">
-
-                        <div className="mb-2 flex items-center gap-2">
-
-                            <AlertTriangle
-                                className="text-red-600"
-                                size={18}
-                            />
-
-                            <h3 className="font-semibold">
-                                Operational Risk
-                            </h3>
-
+                {zone && (
+                    <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-xl font-semibold">{zone.zone_name}</h2>
+                            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${badgeStyle[zone.status]}`}>
+                                {zone.status}
+                            </span>
                         </div>
-
-                        <p className="text-sm leading-7 text-text-secondary">
-
-                            Boiler Section has elevated temperature while
-                            Maintenance Permit MP-203 is active.
-                            AI recommends delaying production restart until
-                            inspection is complete.
-
-                        </p>
-
-                    </div>
-
-                    <div className="rounded-lg border border-slate-200 p-4">
-
-                        <div className="mb-2 flex items-center gap-2">
-
-                            <ShieldCheck
-                                className="text-green-600"
-                                size={18}
-                            />
-
-                            <h3 className="font-semibold">
-                                Recommendation
-                            </h3>
-
+                        <div className="mt-4 space-y-2">
+                            {zone.findings.length === 0 && <p className="text-text-secondary">No findings: nothing unusual in this zone.</p>}
+                            {zone.findings.map((finding) => (
+                                <div key={finding.id} className={`rounded-lg border p-3 text-sm ${severityStyle[finding.severity]}`}>
+                                    <span className="font-semibold">{finding.severity}:</span> {finding.title}
+                                    <p className="mt-1 text-xs">{finding.description}</p>
+                                </div>
+                            ))}
                         </div>
-
-                        <p className="text-sm leading-7 text-text-secondary">
-
-                            Safety conditions remain acceptable for all
-                            production areas except the Boiler Section.
-                            Recommended action: dispatch maintenance team
-                            before resuming operations.
-
-                        </p>
-
                     </div>
+                )}
 
-                </div>
-
-            </div>
-
+                <QueryState isLoading={context.isLoading} error={context.error}>
+                    {context.data && (
+                        <div className="grid gap-6 xl:grid-cols-3">
+                            <Panel title={`People (${context.data.workers.length})`}>
+                                {context.data.workers.map((w) => (
+                                    <li key={w.worker_id}>
+                                        {w.name} <span className="text-text-secondary">• {w.designation}</span>
+                                    </li>
+                                ))}
+                            </Panel>
+                            <Panel title={`Permits (${context.data.permits.length})`}>
+                                {context.data.permits.map((p) => (
+                                    <li key={p.permit_id}>
+                                        {p.permit_number} <span className="text-text-secondary">• {titleCase(p.permit_type)} • {titleCase(p.status)}</span>
+                                    </li>
+                                ))}
+                            </Panel>
+                            <Panel title={`Incidents (${context.data.incidents.length})`}>
+                                {context.data.incidents.map((i) => (
+                                    <li key={i.incident_id}>
+                                        {i.title} <span className="text-text-secondary">• {titleCase(i.severity)}</span>
+                                    </li>
+                                ))}
+                            </Panel>
+                        </div>
+                    )}
+                </QueryState>
+            </QueryState>
         </div>
     );
 };
+
+const Panel = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
+        <h3 className="mb-3 font-semibold">{title}</h3>
+        <ul className="space-y-2 text-sm">{children}</ul>
+    </div>
+);
 
 export default ContextExplorer;

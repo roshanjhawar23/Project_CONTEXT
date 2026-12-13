@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_db
 from backend.app.services.context_service import ContextService
+from backend.app.utils.serialize import to_jsonable
 
 router = APIRouter(
     prefix="/attention",
@@ -13,7 +14,7 @@ router = APIRouter(
 
 
 def get_service(db: Session) -> ContextService:
-    return ContextService(db)
+    return ContextService()
 
 
 @router.get("/health")

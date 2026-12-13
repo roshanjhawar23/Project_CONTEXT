@@ -1,7 +1,6 @@
 import {
     CalendarDays,
     RefreshCw,
-    ShieldCheck,
     BrainCircuit
 } from "lucide-react";
 
@@ -57,18 +56,7 @@ const DashboardHeader = ({
 
                 <div className="flex flex-wrap gap-3">
 
-    <div className="flex items-center gap-2 rounded-full bg-green-100 px-4 py-2">
-
-        <ShieldCheck
-            size={18}
-            className="text-green-700"
-        />
-
-        <span className="font-semibold text-green-700">
-            Plant Operational
-        </span>
-
-    </div>
+    
 
 
     <div className="flex items-center gap-2 rounded-full bg-purple-100 px-4 py-2">
@@ -79,7 +67,7 @@ const DashboardHeader = ({
         />
 
         <span className="font-semibold text-purple-700">
-            AI Engine Active
+            Rule engine active
         </span>
 
     </div>
@@ -89,7 +77,7 @@ const DashboardHeader = ({
                 <div className="rounded-xl bg-slate-50 px-5 py-3">
 
     <p className="text-xs uppercase tracking-wide text-gray-500">
-        Last Synchronization
+        Last refreshed
     </p>
 
     <div className="mt-1 font-bold text-slate-900">

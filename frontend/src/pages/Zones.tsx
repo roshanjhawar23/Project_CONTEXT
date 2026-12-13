@@ -1,231 +1,80 @@
-import {
-    Factory,
-    MapPinned,
-    ShieldAlert,
-    Thermometer,
-    Users,
-    Wind
-} from "lucide-react";
+import { Map, ShieldCheck, Users, Factory, FileCheck2, AlertTriangle } from "lucide-react";
 
-interface Zone {
-    id: string;
-    name: string;
-    workers: number;
-    machines: number;
-    temperature: number;
-    airQuality: string;
-    risk: "Low" | "Medium" | "High";
-}
-
-const zones: Zone[] = [
-    {
-        id: "Z-01",
-        name: "Assembly",
-        workers: 32,
-        machines: 18,
-        temperature: 27,
-        airQuality: "Good",
-        risk: "Low"
-    },
-    {
-        id: "Z-02",
-        name: "Packaging",
-        workers: 24,
-        machines: 12,
-        temperature: 29,
-        airQuality: "Good",
-        risk: "Medium"
-    },
-    {
-        id: "Z-03",
-        name: "Utilities",
-        workers: 8,
-        machines: 6,
-        temperature: 41,
-        airQuality: "Moderate",
-        risk: "High"
-    }
-];
-
-const riskStyles = {
-    Low: "bg-green-100 text-green-700",
-    Medium: "bg-yellow-100 text-yellow-700",
-    High: "bg-red-100 text-red-700"
-};
+import QueryState from "@/components/common/QueryState";
+import { useZones } from "@/hooks/useOperations";
+import { badgeStyle, severityStyle, titleCase } from "@/utils/format";
 
 const Zones = () => {
+    const { data: zones, isLoading, error } = useZones();
+
     return (
         <div className="space-y-6">
-
-            {/* Header */}
-
             <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
                 <div className="flex items-center gap-4">
-
-                    <MapPinned
-                        size={34}
-                        className="text-primary"
-                    />
-
+                    <Map size={34} className="text-primary" />
                     <div>
-
-                        <h1 className="text-3xl font-bold text-text-primary">
-                            Plant Zones
-                        </h1>
-
+                        <h1 className="text-3xl font-bold text-text-primary">Zone Safety Monitoring</h1>
                         <p className="mt-2 text-text-secondary">
-                            Monitor occupancy, environmental conditions and operational risk across production zones.
+                            Each zone's status comes from rules over its permits, equipment readings and maintenance.
                         </p>
-
                     </div>
-
                 </div>
-
             </div>
 
-            {/* Zone Cards */}
-
-            <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-
-                {zones.map((zone) => (
-
-                    <div
-                        key={zone.id}
-                        className="rounded-xl border border-border bg-surface p-6 shadow-card"
-                    >
-
-                        <div className="mb-5 flex items-center justify-between">
-
-                            <div>
-
-                                <h2 className="text-xl font-semibold">
-                                    {zone.name}
-                                </h2>
-
-                                <p className="text-sm text-text-secondary">
-                                    {zone.id}
-                                </p>
-
+            <QueryState isLoading={isLoading} error={error}>
+                <div className="grid gap-6 xl:grid-cols-2">
+                    {zones?.map((zone) => (
+                        <div key={zone.zone_id} className="rounded-xl border border-border bg-surface p-6 shadow-card">
+                            <div className="mb-5 flex items-start justify-between">
+                                <div>
+                                    <h2 className="text-xl font-semibold">{zone.zone_name}</h2>
+                                    <p className="text-sm text-text-secondary">
+                                        {zone.building} • Floor {zone.floor} • {titleCase(zone.risk_level)} risk zone
+                                    </p>
+                                </div>
+                                <span className={`rounded-full px-3 py-1 text-sm font-semibold ${badgeStyle[zone.status]}`}>
+                                    {zone.status}
+                                </span>
                             </div>
 
-                            <span
-                                className={`rounded-full px-3 py-1 text-sm font-semibold ${riskStyles[zone.risk]}`}
-                            >
-                                {zone.risk} Risk
-                            </span>
+                            <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-5">
+                                <Stat icon={<ShieldCheck size={16} className="text-green-600" />} label="Safety" value={`${zone.safety}%`} />
+                                <Stat icon={<Users size={16} className="text-blue-600" />} label="Workers" value={zone.workers} />
+                                <Stat icon={<Factory size={16} className="text-primary" />} label="Machines" value={zone.machines} />
+                                <Stat icon={<FileCheck2 size={16} className="text-orange-600" />} label="Active permits" value={zone.active_permits} />
+                                <Stat icon={<AlertTriangle size={16} className="text-red-600" />} label="Open incidents" value={zone.open_incidents} />
+                            </div>
 
+                            {zone.findings.length > 0 && (
+                                <div className="mt-6 space-y-2">
+                                    {zone.findings.slice(0, 3).map((finding) => (
+                                        <div key={finding.id} className={`rounded-lg border p-3 text-sm ${severityStyle[finding.severity]}`}>
+                                            <span className="font-semibold">{finding.severity}:</span> {finding.title}
+                                        </div>
+                                    ))}
+                                    {zone.findings.length > 3 && (
+                                        <p className="text-xs text-text-secondary">
+                                            +{zone.findings.length - 3} more finding(s)
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </div>
-
-                        <div className="space-y-4">
-
-                            <div className="flex items-center justify-between">
-
-                                <div className="flex items-center gap-2">
-
-                                    <Users
-                                        size={18}
-                                        className="text-blue-600"
-                                    />
-
-                                    Workers
-
-                                </div>
-
-                                <strong>{zone.workers}</strong>
-
-                            </div>
-
-                            <div className="flex items-center justify-between">
-
-                                <div className="flex items-center gap-2">
-
-                                    <Factory
-                                        size={18}
-                                        className="text-green-600"
-                                    />
-
-                                    Machines
-
-                                </div>
-
-                                <strong>{zone.machines}</strong>
-
-                            </div>
-
-                            <div className="flex items-center justify-between">
-
-                                <div className="flex items-center gap-2">
-
-                                    <Thermometer
-                                        size={18}
-                                        className="text-orange-600"
-                                    />
-
-                                    Temperature
-
-                                </div>
-
-                                <strong>{zone.temperature}°C</strong>
-
-                            </div>
-
-                            <div className="flex items-center justify-between">
-
-                                <div className="flex items-center gap-2">
-
-                                    <Wind
-                                        size={18}
-                                        className="text-cyan-600"
-                                    />
-
-                                    Air Quality
-
-                                </div>
-
-                                <strong>{zone.airQuality}</strong>
-
-                            </div>
-
-                        </div>
-
-                        {zone.risk === "High" && (
-
-                            <div className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4">
-
-                                <div className="flex items-center gap-2">
-
-                                    <ShieldAlert
-                                        className="text-red-600"
-                                        size={20}
-                                    />
-
-                                    <span className="font-semibold text-red-700">
-                                        AI Recommendation
-                                    </span>
-
-                                </div>
-
-                                <p className="mt-2 text-sm leading-6 text-red-700">
-
-                                    Elevated temperature detected. Restrict
-                                    non-essential personnel until environmental
-                                    conditions return to normal.
-
-                                </p>
-
-                            </div>
-
-                        )}
-
-                    </div>
-
-                ))}
-
-            </div>
-
+                    ))}
+                </div>
+            </QueryState>
         </div>
     );
 };
+
+const Stat = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number }) => (
+    <div className="rounded-lg bg-gray-50 p-3">
+        <div className="mb-1 flex items-center gap-1 text-text-secondary">
+            {icon}
+            {label}
+        </div>
+        <div className="text-lg font-bold">{value}</div>
+    </div>
+);
 
 export default Zones;
