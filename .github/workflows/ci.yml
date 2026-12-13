@@ -16,3 +16,20 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: pytest -q tests
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the full stack (PostgreSQL, Neo4j, backend)
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Call the API
+        run: |
+          curl -fsS http://localhost:8000/ping
+          curl -fsS http://localhost:8000/api/v1/health
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
