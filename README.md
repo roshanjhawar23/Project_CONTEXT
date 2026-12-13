@@ -35,6 +35,7 @@ flowchart LR
 | **Data fusion** | CSV adapter, schema mapper, validators and de-duplication, with loaders for PostgreSQL and Neo4j. |
 | **Dashboard** | React + TypeScript pages for the dashboard, machines, zones, incidents, incident investigation, context explorer and knowledge graph. |
 | **Sample data** | Public NASA turbofan engine dataset in `datasets/raw/nasa_turbofan` for sensor-style data. |
+| **Containers** | Dockerfile and Docker Compose for PostgreSQL, Neo4j and the backend. CI starts the whole stack and calls the API on every push. |
 | **Quality** | pytest suite and GitHub Actions CI. |
 
 ## Not built yet
@@ -43,9 +44,18 @@ flowchart LR
 - Excel and TXT import adapters (the files exist but are empty).
 - Model-based reasoning. The reasoning and decision endpoints currently return aggregated operational context for the dashboard; they do not yet run a model.
 - Authentication and role-based access.
-- Containerisation (no Dockerfile or compose file yet).
 
-## Quick start
+## Quick start with Docker
+
+```bash
+git clone https://github.com/roshanjhawar23/Project_CONTEXT.git
+cd Project_CONTEXT
+docker compose up --build
+```
+
+This starts PostgreSQL, Neo4j and the backend. The API is at <http://localhost:8000> (docs at `/docs`) and the Neo4j browser at <http://localhost:7474>. The default passwords are for local use only; set `POSTGRES_PASSWORD` and `NEO4J_PASSWORD` in a `.env` file to change them. Tables are created when the backend starts. Start the dashboard with `cd frontend && npm install && npm run dev`.
+
+## Quick start without Docker
 
 You need Python 3.11+, Node 20+, a PostgreSQL database and a Neo4j instance.
 
@@ -100,8 +110,7 @@ datasets/       NASA turbofan sample data
 
 1. Real knowledge-graph queries behind the context and investigation endpoints.
 2. Excel/TXT adapters and a seed script for demo data.
-3. Containerised setup with Docker Compose.
-4. Authentication, then model-assisted incident explanation.
+3. Authentication, then model-assisted incident explanation.
 
 ## License
 
