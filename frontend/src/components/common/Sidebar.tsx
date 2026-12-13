@@ -49,7 +49,7 @@ const navigationItems: NavigationItem[] = [
         icon: GitBranch
     },
     {
-        name: "Settings",
+        name: "System",
         path: "/settings",
         icon: Settings
     }

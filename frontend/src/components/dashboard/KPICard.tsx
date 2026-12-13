@@ -94,18 +94,6 @@ const KPICard = ({
 
         )}
 
-        <div className="mt-5 flex items-center justify-between border-t pt-4">
-
-            <span className="text-xs uppercase tracking-wide text-gray-400">
-                Live Monitoring
-            </span>
-
-            <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                Active
-            </span>
-
-        </div>
-
     </div>
 
 );

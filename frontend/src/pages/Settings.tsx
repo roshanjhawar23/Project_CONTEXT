@@ -1,320 +1,58 @@
-import {
-    Bell,
-    CheckCircle2,
-    Database,
-    Globe,
-    Moon,
-    Server,
-    Shield,
-    User,
-    Wifi
-} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Settings as SettingsIcon } from "lucide-react";
+
+import axiosInstance from "@/api/axios";
+import QueryState from "@/components/common/QueryState";
+
+interface HealthResponse {
+    status: string;
+    application?: string;
+    version?: string;
+}
 
 const Settings = () => {
+    const apiUrl = axiosInstance.defaults.baseURL ?? "";
+    const { data, isLoading, error } = useQuery({
+        queryKey: ["api-health"],
+        queryFn: async () => (await axiosInstance.get<HealthResponse>("/health")).data
+    });
+
     return (
         <div className="space-y-6">
-
-            {/* Header */}
-
             <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
                 <div className="flex items-center gap-4">
-
-                    <Shield
-                        className="text-primary"
-                        size={34}
-                    />
-
+                    <SettingsIcon size={34} className="text-primary" />
                     <div>
-
-                        <h1 className="text-3xl font-bold text-text-primary">
-                            Settings
-                        </h1>
-
-                        <p className="mt-2 text-text-secondary">
-                            Configure application preferences and monitor system health.
-                        </p>
-
+                        <h1 className="text-3xl font-bold text-text-primary">System</h1>
+                        <p className="mt-2 text-text-secondary">Connection details for this installation.</p>
                     </div>
-
                 </div>
-
             </div>
 
-            {/* Settings Grid */}
-
-            <div className="grid gap-6 lg:grid-cols-2">
-
-                {/* Profile */}
-
+            <QueryState isLoading={isLoading} error={error}>
                 <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
-                    <div className="mb-5 flex items-center gap-3">
-
-                        <User className="text-primary" />
-
-                        <h2 className="text-xl font-semibold">
-                            User Profile
-                        </h2>
-
-                    </div>
-
-                    <div className="space-y-4">
-
-                        <div>
-                            <label className="text-sm font-medium">
-                                Name
-                            </label>
-
-                            <input
-                                value="Administrator"
-                                readOnly
-                                className="mt-1 w-full rounded-lg border p-3"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="text-sm font-medium">
-                                Role
-                            </label>
-
-                            <input
-                                value="Plant Administrator"
-                                readOnly
-                                className="mt-1 w-full rounded-lg border p-3"
-                            />
-                        </div>
-
-                    </div>
-
+                    <dl className="space-y-3">
+                        <Row label="API address" value={apiUrl} />
+                        <Row label="API status" value={data?.status ?? "unknown"} />
+                        {data?.application && <Row label="Application" value={data.application} />}
+                        {data?.version && <Row label="Version" value={data.version} />}
+                    </dl>
                 </div>
-
-                {/* Notifications */}
-
-                <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
-                    <div className="mb-5 flex items-center gap-3">
-
-                        <Bell className="text-primary" />
-
-                        <h2 className="text-xl font-semibold">
-                            Notifications
-                        </h2>
-
-                    </div>
-
-                    <div className="space-y-4">
-
-                        <label className="flex items-center justify-between">
-
-                            <span>Email Alerts</span>
-
-                            <input type="checkbox" defaultChecked />
-
-                        </label>
-
-                        <label className="flex items-center justify-between">
-
-                            <span>Critical Incident Alerts</span>
-
-                            <input type="checkbox" defaultChecked />
-
-                        </label>
-
-                        <label className="flex items-center justify-between">
-
-                            <span>Maintenance Notifications</span>
-
-                            <input type="checkbox" defaultChecked />
-
-                        </label>
-
-                    </div>
-
-                </div>
-
-                {/* Backend */}
-
-                <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
-                    <div className="mb-5 flex items-center gap-3">
-
-                        <Server className="text-primary" />
-
-                        <h2 className="text-xl font-semibold">
-                            Backend Configuration
-                        </h2>
-
-                    </div>
-
-                    <div className="space-y-4">
-
-                        <div>
-
-                            <label className="text-sm font-medium">
-                                API URL
-                            </label>
-
-                            <input
-                                value="http://localhost:8000"
-                                readOnly
-                                className="mt-1 w-full rounded-lg border p-3"
-                            />
-
-                        </div>
-
-                        <div className="flex items-center gap-3 rounded-lg bg-green-50 p-4">
-
-                            <CheckCircle2
-                                className="text-green-600"
-                            />
-
-                            <span className="text-green-700">
-
-                                Backend Connected
-
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                {/* System */}
-
-                <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
-                    <div className="mb-5 flex items-center gap-3">
-
-                        <Database className="text-primary" />
-
-                        <h2 className="text-xl font-semibold">
-                            System Information
-                        </h2>
-
-                    </div>
-
-                    <div className="space-y-3">
-
-                        <div className="flex justify-between">
-
-                            <span>Application</span>
-
-                            <strong>Operational Context Engine</strong>
-
-                        </div>
-
-                        <div className="flex justify-between">
-
-                            <span>Version</span>
-
-                            <strong>1.0.0</strong>
-
-                        </div>
-
-                        <div className="flex justify-between">
-
-                            <span>Database</span>
-
-                            <strong>PostgreSQL</strong>
-
-                        </div>
-
-                        <div className="flex justify-between">
-
-                            <span>Knowledge Graph</span>
-
-                            <strong>Neo4j</strong>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+            </QueryState>
+
+            <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary shadow-card">
+                Editable settings, user accounts and sign-in are not built yet. To point the interface at a different
+                API, set <code>VITE_API_BASE_URL</code> in <code>frontend/.env</code>.
             </div>
-
-            {/* Services */}
-
-            <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
-
-                <div className="mb-6 flex items-center gap-3">
-
-                    <Wifi
-                        className="text-primary"
-                    />
-
-                    <h2 className="text-xl font-semibold">
-                        Service Status
-                    </h2>
-
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-
-                    <div className="rounded-lg bg-green-50 p-4">
-
-                        <Server className="mb-3 text-green-600" />
-
-                        <h3 className="font-semibold">
-                            FastAPI
-                        </h3>
-
-                        <p className="text-sm text-green-700">
-                            Healthy
-                        </p>
-
-                    </div>
-
-                    <div className="rounded-lg bg-green-50 p-4">
-
-                        <Database className="mb-3 text-green-600" />
-
-                        <h3 className="font-semibold">
-                            PostgreSQL
-                        </h3>
-
-                        <p className="text-sm text-green-700">
-                            Healthy
-                        </p>
-
-                    </div>
-
-                    <div className="rounded-lg bg-green-50 p-4">
-
-                        <Globe className="mb-3 text-green-600" />
-
-                        <h3 className="font-semibold">
-                            Neo4j
-                        </h3>
-
-                        <p className="text-sm text-green-700">
-                            Healthy
-                        </p>
-
-                    </div>
-
-                    <div className="rounded-lg bg-green-50 p-4">
-
-                        <Moon className="mb-3 text-green-600" />
-
-                        <h3 className="font-semibold">
-                            AI Context Engine
-                        </h3>
-
-                        <p className="text-sm text-green-700">
-                            Running
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
         </div>
     );
 };
+
+const Row = ({ label, value }: { label: string; value: string }) => (
+    <div className="flex justify-between border-b border-gray-100 pb-2">
+        <dt className="text-text-secondary">{label}</dt>
+        <dd className="font-medium">{value}</dd>
+    </div>
+);
 
 export default Settings;
