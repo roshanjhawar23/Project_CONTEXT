@@ -1,6 +1,6 @@
 const API_ENDPOINTS = {
 
-    dashboard: "/dashboard",
+    dashboard: "/dashboard/",
 
     context: {
         summary: "/context/dashboard",

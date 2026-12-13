@@ -17,9 +17,29 @@ import SystemMetricsChart from "@/components/dashboard/SystemMetricsChart";
 
 import { useDashboard } from "@/hooks/useDashboard";
 
+const tones = {
+    red: "border-red-200 bg-red-50 text-red-700",
+    orange: "border-orange-200 bg-orange-50 text-orange-700",
+    yellow: "border-yellow-200 bg-yellow-50 text-yellow-700",
+    green: "border-green-200 bg-green-50 text-green-700",
+    blue: "border-blue-200 bg-blue-50 text-blue-700"
+};
+
+const StatusCard = ({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone: keyof typeof tones }) => (
+    <div className={`rounded-xl border p-4 shadow ${tones[tone]}`}>
+        <div className="flex items-center gap-3">
+            {icon}
+            <div>
+                <p className="text-sm text-gray-500">{label}</p>
+                <h3 className="font-bold">{value}</h3>
+            </div>
+        </div>
+    </div>
+);
+
 const Dashboard = () => {
 
-    const { data, isLoading, error } = useDashboard();
+    const { data, isLoading, error, dataUpdatedAt, refetch } = useDashboard();
 
     if (isLoading) {
         return (
@@ -37,146 +57,68 @@ const Dashboard = () => {
         );
     }
 
+    const rank = { Healthy: 0, Monitoring: 1, Warning: 2, Critical: 3 } as const;
+    const worst = data.system_health.reduce<keyof typeof rank>(
+        (top, zone) => (rank[zone.status] > rank[top] ? zone.status : top),
+        "Healthy"
+    );
+    const atRisk = data.system_health.filter((zone) => zone.status === "Critical" || zone.status === "Warning").length;
+    const criticalZones = data.system_health.filter((zone) => zone.status === "Critical").map((zone) => zone.system);
+    const top = data.insights[0];
+    const summary = top
+        ? `${criticalZones.length > 0 ? `Critical: ${criticalZones.join(", ")}. ` : ""}Top finding: ${top.title}. ${top.description}`
+        : "All zones are within their limits. No permit, equipment or maintenance issues were found.";
+
     return (
 
         <div className="space-y-6">
 
             <DashboardHeader
                 title="Operational Overview"
-                subtitle="Real-time situational awareness across the industrial plant."
-                lastUpdated="22 Jul 2026 • 11:45 AM"
+                subtitle="Permits, equipment readings and maintenance, correlated across the plant."
+                lastUpdated={new Date(dataUpdatedAt).toLocaleString()}
+                onRefresh={() => refetch()}
             />
+
             <div className="grid gap-4 md:grid-cols-4">
-
-    <div className="rounded-xl bg-green-50 border border-green-200 p-4 shadow">
-        <div className="flex items-center gap-3">
-            <ShieldCheck className="text-green-600" size={24} />
-            <div>
-                <p className="text-sm text-gray-500">Plant Status</p>
-                <h3 className="font-bold text-green-700">
-                    Operational
-                </h3>
-            </div>
-        </div>
-    </div>
-
-    <div className="rounded-xl bg-blue-50 border border-blue-200 p-4 shadow">
-        <div className="flex items-center gap-3">
-            <Activity className="text-blue-600" size={24} />
-            <div>
-                <p className="text-sm text-gray-500">
-                    System Load
-                </p>
-                <h3 className="font-bold text-blue-700">
-                    84%
-                </h3>
-            </div>
-        </div>
-    </div>
-
-    <div className="rounded-xl bg-purple-50 border border-purple-200 p-4 shadow">
-        <div className="flex items-center gap-3">
-            <Clock3 className="text-purple-600" size={24} />
-            <div>
-                <p className="text-sm text-gray-500">
-                    Current Shift
-                </p>
-                <h3 className="font-bold text-purple-700">
-                    Shift B
-                </h3>
-            </div>
-        </div>
-    </div>
-
-    <div className="rounded-xl bg-red-50 border border-red-200 p-4 shadow">
-        <div className="flex items-center gap-3">
-            <BrainCircuit className="text-red-600" size={24} />
-            <div>
-                <p className="text-sm text-gray-500">
-                    AI Alert Level
-                </p>
-                <h3 className="font-bold text-red-700">
-                    Critical
-                </h3>
-            </div>
-        </div>
-    </div>
-
-</div>
-<div className="flex items-center justify-between">
-
-    <div>
-
-        <h2 className="text-2xl font-bold">
-            Executive Dashboard
-        </h2>
-
-        <p className="text-gray-500">
-            Live operational KPIs powered by the Context Engine
-        </p>
-
-    </div>
-
-</div>
-
-            {/* KPI Cards */}
-
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4 items-stretch">
-
-                <KPICard
-                    title="Operational Machines"
-                    value={data.machines}
-                    icon={Factory}
-                    iconColor="text-blue-600"
-                    trend={5.4}
-                    trendLabel="vs yesterday"
+                <StatusCard
+                    icon={<ShieldCheck size={24} />}
+                    label="Plant status"
+                    value={worst === "Critical" ? "Attention needed" : worst === "Warning" ? "Warnings" : worst === "Monitoring" ? "Monitoring" : "Operational"}
+                    tone={worst === "Critical" ? "red" : worst === "Warning" ? "orange" : worst === "Monitoring" ? "yellow" : "green"}
                 />
-
-                <KPICard
-                    title="Workers On Shift"
-                    value={data.workers}
-                    icon={Users}
-                    iconColor="text-green-600"
-                    trend={2.1}
-                    trendLabel="current shift"
+                <StatusCard
+                    icon={<Activity size={24} />}
+                    label="Zones needing attention"
+                    value={`${atRisk} of ${data.system_health.length}`}
+                    tone={atRisk > 0 ? "orange" : "green"}
                 />
-
-                <KPICard
-                    title="Active Incidents"
-                    value={data.incidents}
-                    icon={AlertTriangle}
-                    iconColor="text-red-600"
-                    trend={-12}
-                    trendLabel="last 24 hrs"
+                <StatusCard
+                    icon={<Clock3 size={24} />}
+                    label="Permits on record"
+                    value={String(data.permits)}
+                    tone="blue"
                 />
-
-                <KPICard
-                    title="AI Confidence"
-                    value="96%"
-                    icon={BrainCircuit}
-                    iconColor="text-violet-600"
-                    trend={4.8}
-                    trendLabel="reasoning accuracy"
+                <StatusCard
+                    icon={<AlertTriangle size={24} />}
+                    label="Highest alert level"
+                    value={worst}
+                    tone={worst === "Critical" ? "red" : worst === "Warning" ? "orange" : worst === "Monitoring" ? "yellow" : "green"}
                 />
-
             </div>
-<div className="rounded-xl border bg-gradient-to-r from-slate-900 to-slate-800 p-6 text-white shadow-xl">
 
-    <h2 className="text-2xl font-bold">
-        AI Executive Summary
-    </h2>
+            <div className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
+                <KPICard title="Machines" value={data.machines} icon={Factory} iconColor="text-blue-600" />
+                <KPICard title="Workers" value={data.workers} icon={Users} iconColor="text-green-600" />
+                <KPICard title="Incidents" value={data.incidents} icon={AlertTriangle} iconColor="text-red-600" />
+                <KPICard title="Active alerts" value={data.alerts} icon={BrainCircuit} iconColor="text-violet-600" />
+            </div>
 
-    <p className="mt-4 text-slate-300 leading-7">
+            <div className="rounded-xl border bg-gradient-to-r from-slate-900 to-slate-800 p-6 text-white shadow-xl">
+                <h2 className="text-2xl font-bold">Summary</h2>
+                <p className="mt-4 leading-7 text-slate-300">{summary}</p>
+            </div>
 
-        The Operational Context Engine has fused telemetry,
-        permits, worker activity and maintenance history.
-        Current plant operations remain stable; however,
-        Boiler-02 exhibits elevated thermal behaviour,
-        requiring continuous monitoring.
-
-    </p>
-
-</div>
             {/* Health + AI */}
 
             <div className="grid gap-6 xl:grid-cols-2">
@@ -186,11 +128,7 @@ const Dashboard = () => {
                     systems={data.system_health}
                 />
 
-                <AIInsightsCard
-                    confidence={96}
-                    generatedAt="22 Jul 2026 • 11:42 AM"
-                    insights={data.insights}
-                />
+                <AIInsightsCard insights={data.insights} />
 
             </div>
 

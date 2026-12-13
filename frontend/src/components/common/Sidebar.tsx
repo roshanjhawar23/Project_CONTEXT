@@ -123,13 +123,13 @@ const Sidebar = () => {
         </div>
 
         <span className="text-sm font-semibold text-green-400">
-            AI Engine Online
+            Rule engine active
         </span>
 
     </div>
 
     <p className="mt-2 text-xs text-slate-400">
-        Context monitoring active
+        Reading live API data
     </p>
 
 </div>
@@ -140,7 +140,7 @@ const Sidebar = () => {
 <div className="border-t border-slate-800 p-5">
 
                 <p className="text-xs text-slate-400">
-                    Version 2.1 Enterprise
+                    Version 0.1 (MVP)
                 </p>
 
                 <p className="mt-1 text-xs text-slate-500">

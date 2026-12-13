@@ -52,18 +52,16 @@ const SystemHealthCard = ({
         <div>
 
             <p className="text-sm text-gray-500">
-                Overall Plant Health
+                Zones healthy
             </p>
 
             <h3 className="mt-1 text-3xl font-extrabold text-green-700">
-                96%
+                {systems.filter((s) => s.status === "Healthy").length} of {systems.length}
             </h3>
 
         </div>
 
-        <span className="rounded-full bg-green-600 px-4 py-2 text-sm font-semibold text-white">
-            HEALTHY
-        </span>
+        
 
     </div>
 

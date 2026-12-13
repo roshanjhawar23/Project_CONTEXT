@@ -41,15 +41,7 @@ const SystemMetricsChart = ({
 <div className="mb-6 flex flex-wrap gap-3">
 
     <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-        Live Analytics
-    </span>
-
-    <span className="rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-700">
-        Updated Every Minute
-    </span>
-
-    <span className="rounded-full bg-violet-100 px-4 py-2 text-sm font-semibold text-violet-700">
-        AI Verified
+        Per zone: utilization and safety score
     </span>
 
 </div>

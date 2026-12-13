@@ -1,674 +1,153 @@
-import { useState, useRef } from "react";
-import ReactFlow, {
-    ReactFlowInstance,
-    Background,
-    Controls,
-    MiniMap,
-    MarkerType,
-    Node,
-    Edge
-} from "reactflow";
+import { useMemo, useRef, useState } from "react";
+import ReactFlow, { Background, Controls, MarkerType, MiniMap, ReactFlowInstance } from "reactflow";
+import type { Edge, Node } from "reactflow";
 
 import "reactflow/dist/style.css";
+
 import GraphDetails from "../components/graph/GraphDetails";
+import QueryState from "@/components/common/QueryState";
+import { useGraph } from "@/hooks/useOperations";
+import type { GraphNode } from "@/types/operations";
 
-const nodes: Node[] = [
+const COLUMN: Record<GraphNode["type"], number> = {
+    incident: 0,
+    permit: 1,
+    worker: 2,
+    zone: 3,
+    machine: 4,
+    sensor: 5
+};
 
-    {
-        id: "worker",
-        position: { x: 100, y: 250 },
-        data: { label: "👷 Worker W104" },
-        style: {
-             stroke: "#2563eb",
-             strokeWidth: 2,
-            background: "#2563eb",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 150,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #1d4ed8"
-        }
-    },
+const COLOR: Record<GraphNode["type"], string> = {
+    incident: "#dc2626",
+    permit: "#ea580c",
+    worker: "#2563eb",
+    zone: "#7c3aed",
+    machine: "#0f766e",
+    sensor: "#475569"
+};
 
-    {
-        id: "permit",
-        position: { x: 380, y: 250 },
-        data: { label: "📄 Permit PT-204" },
-        style: {
-            stroke: "#f59e0b",
-            strokeWidth: 2,
-            background: "#f59e0b",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 150,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #d97706"
-        }
-    },
-
-    {
-        id: "machine",
-        position: { x: 700, y: 250 },
-        data: { label: "⚙ Boiler-02" },
-        style: {
-            stroke: "#16a34a",
-    strokeWidth: 2,
-            background: "#16a34a",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 150,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #15803d"
-        }
-    },
-
-    {
-        id: "sensor",
-        position: { x: 700, y: 60 },
-        data: { label: "🌡 Temperature Sensor" },
-        style: {
-            stroke: "#dc2626",
-    strokeWidth: 2,
-            background: "#dc2626",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 170,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #991b1b"
-        }
-    },
-
-    {
-        id: "maintenance",
-        position: { x: 1020, y: 250 },
-        data: { label: "🛠 Maintenance" },
-        style: {
-             stroke: "#7c3aed",
-    strokeWidth: 2,
-            background: "#7c3aed",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 170,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #5b21b6"
-        }
-    },
-
-    {
-        id: "incident",
-        position: { x: 1360, y: 250 },
-        data: { label: "🚨 Incident INC-1024" },
-        style: {
-            stroke: "#0891b2",
-    strokeWidth: 2,
-            background: "#ef4444",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 180,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #b91c1c"
-        }
-    },
-
-    {
-        id: "decision",
-        position: { x: 1710, y: 250 },
-        data: { label: "🤖 AI Decision" },
-        style: {
-            background: "#0891b2",
-            color: "#ffffff",
-            borderRadius: 10,
-            padding: 10,
-            width: 170,
-            textAlign: "center",
-            fontWeight: 600,
-            border: "2px solid #0e7490"
-        }
-    }
-
-];
-const edges: Edge[] = [
-
-    {
-        id: "e1",
-        source: "worker",
-        target: "permit",
-        animated: true,
-        label: "Uses",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e2",
-        source: "permit",
-        target: "machine",
-        animated: true,
-        label: "Authorizes",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e3",
-        source: "sensor",
-        target: "machine",
-        animated: true,
-        label: "Monitors",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e4",
-        source: "machine",
-        target: "maintenance",
-        animated: true,
-        label: "Requires",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e5",
-        source: "maintenance",
-        target: "incident",
-        animated: true,
-        label: "Contributed",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e6",
-        source: "incident",
-        target: "decision",
-        animated: true,
-        label: "Triggers",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e7",
-        source: "worker",
-        target: "incident",
-        animated: true,
-        style: {
-            stroke: "#ef4444",
-            strokeWidth: 2
-        },
-        label: "Involved",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    },
-
-    {
-        id: "e8",
-        source: "sensor",
-        target: "incident",
-        animated: true,
-        style: {
-            stroke: "#dc2626",
-            strokeWidth: 2
-        },
-        label: "Detected",
-        markerEnd: {
-            type: MarkerType.ArrowClosed
-        }
-    }
-
-];
 export default function KnowledgeGraph() {
+    const { data, isLoading, error } = useGraph();
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [search, setSearch] = useState("");
+    const [flow, setFlow] = useState<ReactFlowInstance | null>(null);
+    const wrapper = useRef<HTMLDivElement>(null);
 
-    const [selectedNode, setSelectedNode] = useState<string | null>(null);
-const [search, setSearch] = useState("");
-const reactFlowWrapper = useRef<HTMLDivElement>(null);
-const [flowInstance, setFlowInstance] = useState<ReactFlowInstance | null>(null);
-const handleSearch = () => {
-    const node = nodes.find((n) =>
-        String(n.data.label)
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    );
+    const { nodes, edges } = useMemo(() => {
+        if (!data) return { nodes: [] as Node[], edges: [] as Edge[] };
 
-    if (node) {
-        setSelectedNode(node.id);
-    }
-};
-const handleFullscreen = () => {
-    if (!reactFlowWrapper.current) return;
+        const rows: Record<number, number> = {};
+        const nodes: Node[] = data.nodes.map((n) => {
+            const col = COLUMN[n.type];
+            const row = (rows[col] = (rows[col] ?? -1) + 1);
+            const selected = n.id === selectedId;
+            return {
+                id: n.id,
+                position: { x: col * 230, y: row * 70 },
+                data: { label: n.label },
+                style: {
+                    background: COLOR[n.type],
+                    color: "#fff",
+                    borderRadius: 10,
+                    padding: 8,
+                    width: 170,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textAlign: "center" as const,
+                    border: n.alert ? "3px solid #fbbf24" : selected ? "3px solid #111827" : "none",
+                    boxShadow: selected ? "0 0 0 4px rgba(37,99,235,.35)" : undefined
+                }
+            };
+        });
 
-    if (document.fullscreenElement) {
-        document.exitFullscreen();
-    } else {
-        reactFlowWrapper.current.requestFullscreen();
-    }
-};
-const handleResetView = () => {
-    flowInstance?.fitView({
-        padding: 0.25,
-        duration: 800,
-    });
-};
+        const edges: Edge[] = data.edges.map((e) => ({
+            id: e.id,
+            source: e.source,
+            target: e.target,
+            label: e.label,
+            labelStyle: { fontSize: 10 },
+            markerEnd: { type: MarkerType.ArrowClosed }
+        }));
 
-const exportGraph = () => {
-    window.print();
-};
-    return (
+        return { nodes, edges };
+    }, [data, selectedId]);
 
-        <div className="space-y-6">
+    const selectedNode = data?.nodes.find((n) => n.id === selectedId) ?? null;
+    const labelFor = (id: string) => data?.nodes.find((n) => n.id === id)?.label ?? id;
 
-            {/* Header */}
-
-            <div className="rounded-xl border bg-white p-6 shadow-lg">
-
-    <div className="flex justify-between items-center">
-
-        <div>
-
-            <h1 className="text-4xl font-extrabold tracking-tight">
-                Industrial Knowledge Graph
-            </h1>
-
-            <p className="mt-3 text-gray-600 text-lg">
-                Interactive relationship graph connecting workers,
-                permits, machines, IoT sensors, maintenance,
-                incidents and AI decisions.
-            </p>
-
-        </div>
-
-        <div className="flex gap-2">
-
-            <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                placeholder="Search Worker, Permit..."
-                className="border rounded-lg px-3 py-2 w-72"
-            />
-
-            <button
-                onClick={handleSearch}
-                className="bg-blue-600 text-white px-4 rounded-lg hover:bg-blue-700"
-            >
-                Search
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-<div className="rounded-xl border bg-white p-4 shadow">
-
-    <div className="flex gap-8 flex-wrap">
-
-        <span>🔵 Worker</span>
-
-        <span>🟠 Permit</span>
-
-        <span>🟢 Machine</span>
-
-        <span>🔴 Sensor</span>
-
-        <span>🟣 Maintenance</span>
-
-        <span>🚨 Incident</span>
-
-        <span>🤖 AI Decision</span>
-
-    </div>
-
-</div>
-            {/* Graph */}
-<div className="flex justify-end gap-3 mb-3">
-
-    <button
-        onClick={handleResetView}
-        className="rounded-lg bg-gray-200 px-4 py-2 hover:bg-gray-300"
-    >
-        Reset View
-    </button>
-
-    <button
-        onClick={handleFullscreen}
-        className="rounded-lg bg-indigo-600 text-white px-4 py-2 hover:bg-indigo-700"
-    >
-        Fullscreen
-    </button>
-
-    <button
-        onClick={exportGraph}
-        className="rounded-lg bg-green-600 text-white px-4 py-2 hover:bg-green-700"
-    >
-        Export
-    </button>
-
-</div>
-            <div className="grid grid-cols-4 gap-6 h-[78vh]">
-
-                <div
-    ref={reactFlowWrapper}
-    className="col-span-3 rounded-xl border bg-white shadow-2xl overflow-hidden"
->
-
-                    <ReactFlow
-                        nodes={nodes.map((node) => ({
-    ...node,
-    style: {
-        ...node.style,
-        boxShadow:
-            selectedNode === node.id
-                ? "0 0 25px rgba(59,130,246,0.9)"
-                : undefined,
-        transform:
-            selectedNode === node.id
-                ? "scale(1.08)"
-                : "scale(1)",
-        transition: "all 0.25s ease",
-    },
-}))}
-                        edges={edges}
-                        onInit={setFlowInstance}
-                        fitView
-                        fitViewOptions={{
-                            padding: 0.25
-                        }}
-                       onNodeClick={(_, node) => {
-    setSelectedNode(node.id);
-
-    flowInstance?.setCenter(
-        node.position.x,
-        node.position.y,
-        {
-            zoom: 1.3,
-            duration: 800,
+    const handleSearch = () => {
+        const term = search.trim().toLowerCase();
+        const match = data?.nodes.find((n) => n.label.toLowerCase().includes(term));
+        if (match) {
+            setSelectedId(match.id);
+            flow?.fitView({ nodes: [{ id: match.id }], duration: 600, maxZoom: 1.2 });
         }
-    );
-}}
-                    >
-
-                        <MiniMap
-    zoomable
-    pannable
-    nodeStrokeWidth={3}
-/>
-
-                        <Controls
-    showZoom
-    showInteractive
-    showFitView
-/>
-
-                      <Background
-    gap={20}
-    size={1.5}
-/>
-
-                    </ReactFlow>
-
-                </div>
-
-                {/* Right Side Details */}
-
-                <div className="col-span-1">
-
-                    <GraphDetails
-                        node={selectedNode}
-                    />
-
-                </div>
-
-            </div>
-
-            {/* Statistics */}
-
-            <div className="rounded-xl border bg-white p-6 shadow-lg">
-
-                <h2 className="text-2xl font-bold mb-6">
-                    Knowledge Graph Statistics
-                </h2>
-
-                <div className="grid grid-cols-4 gap-5">
-
-                    <div className="rounded-xl bg-blue-50 p-5 shadow hover:shadow-lg transition">
-
-                        <p className="text-gray-500">
-                            Connected Assets
-                        </p>
-
-                        <h3 className="text-5xl font-extrabold text-blue-700 mt-3">
-                            7
-                        </h3>
-
-                    </div>
-
-                    <div className="rounded-xl border border-red-200 bg-red-50 p-5 shadow">
-
-                        <p className="text-gray-500">
-                            Active Risks
-                        </p>
-
-                        <h3 className="text-4xl font-bold text-red-600 mt-3">
-                            4
-                        </h3>
-
-                    </div>
-
-                    <div className="rounded-xl border border-green-200 bg-green-50 p-5 shadow">
-
-                        <p className="text-gray-500">
-                            AI Confidence
-                        </p>
-
-                        <h3 className="text-4xl font-bold text-green-600 mt-3">
-                            96%
-                        </h3>
-
-                    </div>
-
-                    <div className="rounded-lg bg-purple-50 p-5">
-
-                        <p className="text-gray-500">
-                            Relationships
-                        </p>
-
-                        <h3 className="text-4xl font-bold text-purple-700 mt-3">
-                            8
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            {/* AI Context Summary */}
-
-            <div className="rounded-xl border bg-white p-6 shadow-lg">
-
-                <h2 className="text-2xl font-bold mb-5">
-                    AI Context Summary
-                </h2>
-                <div className="mb-6 flex flex-wrap items-center gap-3">
-
-        <span className="rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-700">
-            AI Confidence: 96%
-        </span>
-
-        <span className="rounded-full bg-red-100 px-4 py-2 text-sm font-semibold text-red-700">
-            Risk Level: Critical
-        </span>
-
-        <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-            Status: Active Investigation
-        </span>
-
-    </div>
-
-                <div className="space-y-4 text-gray-700">
-
-                    <p>
-                        The Context Engine correlated data from IoT sensors,
-                        worker tracking, permits and maintenance history
-                        to reconstruct the operational situation.
-                    </p>
-
-                    <ul className="list-disc ml-6 space-y-2">
-
-                        <li>
-                            Worker <strong>W104</strong> entered Zone B while
-                            operating with an expired permit.
-                        </li>
-
-                        <li>
-                            Boiler-02 exceeded the operational temperature
-                            threshold and reached <strong>96°C</strong>.
-                        </li>
-
-                        <li>
-                            Maintenance was overdue by
-                            <strong> 12 days</strong>.
-                        </li>
-
-                        <li>
-                            Temperature sensor continuously reported
-                            abnormal readings.
-                        </li>
-
-                        <li>
-                            The Attention Engine classified this event
-                            as <strong>CRITICAL</strong>.
-                        </li>
-
-                        <li>
-                            The Reasoning Engine estimated a
-                            <strong> 96% probability</strong> of
-                            equipment failure.
-                        </li>
-
-                        <li>
-                            The Decision Engine recommended an
-                            immediate shutdown and evacuation.
-                        </li>
-
-                    </ul>
-
-                </div>
-
-            </div>
-
-            {/* Risk Analysis */}
-
-            <div className="rounded-xl border bg-white p-6 shadow-lg">
-
-                <h2 className="text-2xl font-bold mb-5">
-                    Risk Analysis
-                </h2>
-
-                <div className="grid grid-cols-2 gap-5">
-
-                    <div className="rounded-lg bg-red-50 p-5">
-
-                        <h3 className="font-semibold text-red-700">
-                            Immediate Risks
-                        </h3>
-
-                        <ul className="mt-4 list-disc ml-5 space-y-2">
-
-                            <li>Boiler overheating</li>
-
-                            <li>Worker safety risk</li>
-
-                            <li>Permit violation</li>
-
-                            <li>Possible production shutdown</li>
-
-                        </ul>
-
-                    </div>
-
-                    <div className="rounded-lg bg-green-50 p-5">
-
-                        <h3 className="font-semibold text-green-700">
-                            Recommended Actions
-                        </h3>
-
-                        <ul className="mt-4 list-disc ml-5 space-y-2">
-
-                            <li>Shutdown Boiler-02</li>
-
-                            <li>Notify Shift Supervisor</li>
-
-                            <li>Dispatch Safety Team</li>
-
-                            <li>Schedule Emergency Maintenance</li>
-
-                        </ul>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            {/* Footer */}
-
-            <div className="rounded-xl bg-slate-900 text-white p-6">
-
-                <div className="flex justify-between items-center">
-
+    };
+
+    const toggleFullscreen = () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else wrapper.current?.requestFullscreen();
+    };
+
+    return (
+        <div className="space-y-6">
+            <div className="rounded-xl border border-border bg-surface p-6 shadow-card">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-
-                        <h3 className="text-xl font-bold">
-                            PROJECT_CONTEXT™
-                        </h3>
-
-                        <p className="text-slate-300 mt-2">
-                            AI-powered Operational Context Engine
+                        <h1 className="text-3xl font-bold text-text-primary">Knowledge Graph</h1>
+                        <p className="mt-2 text-text-secondary">
+                            Incidents, permits, people, zones, machines and sensors, linked as stored. Amber borders mark items needing attention.
                         </p>
-
                     </div>
-
-                    <div className="text-right">
-
-                        <p className="text-sm text-slate-300">
-                            Knowledge Graph Version
-                        </p>
-
-                        <p className="text-2xl font-bold">
-                            v2.1 Enterprise Edition
-                        </p>
-
+                    <div className="flex gap-2">
+                        <input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                            placeholder="Search e.g. BLR-01, HW-2041"
+                            className="w-64 rounded-lg border px-3 py-2"
+                        />
+                        <button onClick={handleSearch} className="rounded-lg bg-primary px-4 text-white">
+                            Search
+                        </button>
+                        <button onClick={() => flow?.fitView({ padding: 0.2, duration: 600 })} className="rounded-lg border px-3">
+                            Reset
+                        </button>
+                        <button onClick={toggleFullscreen} className="rounded-lg border px-3">
+                            Fullscreen
+                        </button>
                     </div>
-
                 </div>
-
+                <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                    {(Object.keys(COLOR) as GraphNode["type"][]).map((type) => (
+                        <span key={type} className="flex items-center gap-2 capitalize">
+                            <span className="h-3 w-3 rounded-full" style={{ background: COLOR[type] }} />
+                            {type}
+                        </span>
+                    ))}
+                </div>
             </div>
 
+            <QueryState isLoading={isLoading} error={error}>
+                <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+                    <div ref={wrapper} className="h-[680px] rounded-xl border border-border bg-white shadow-card">
+                        <ReactFlow
+                            nodes={nodes}
+                            edges={edges}
+                            onInit={setFlow}
+                            onNodeClick={(_, node) => setSelectedId(node.id)}
+                            fitView
+                            minZoom={0.2}
+                        >
+                            <Background />
+                            <Controls />
+                            <MiniMap />
+                        </ReactFlow>
+                    </div>
+                    <GraphDetails node={selectedNode} edges={data?.edges ?? []} labelFor={labelFor} />
+                </div>
+            </QueryState>
         </div>
-
     );
-
 }

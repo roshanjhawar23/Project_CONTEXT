@@ -70,11 +70,11 @@ const Header = () => {
     <div>
 
         <p className="text-sm font-bold text-green-700">
-            AI Engine Online
+            API connected
         </p>
 
         <p className="text-xs text-green-600">
-            Real-time monitoring active
+            Rule engine running
         </p>
 
     </div>

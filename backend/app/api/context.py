@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_db
 from backend.app.services.context_service import ContextService
+from backend.app.services.graph_service import build_graph
+from backend.app.utils.serialize import to_jsonable
 
 router = APIRouter(
     prefix="/context",
@@ -13,7 +15,7 @@ router = APIRouter(
 
 
 def get_service(db: Session) -> ContextService:
-    return ContextService(db)
+    return ContextService()
 
 
 @router.get("/health")
@@ -38,6 +40,16 @@ def dashboard_context(
     return service.build_dashboard_context(db)
 
 
+@router.get("/graph")
+def context_graph(
+    db: Session = Depends(get_db),
+):
+    """
+    Returns the relationship graph (zones, machines, sensors, people, permits, incidents).
+    """
+    return build_graph(db)
+
+
 @router.get("/machine/{machine_id}")
 def machine_context(
     machine_id: int,
@@ -59,7 +71,7 @@ def machine_context(
             detail="Machine context not found.",
         )
 
-    return context
+    return to_jsonable(context)
 
 
 @router.get("/zone/{zone_id}")
@@ -83,7 +95,7 @@ def zone_context(
             detail="Zone context not found.",
         )
 
-    return context
+    return to_jsonable(context)
 
 
 @router.get("/worker/{worker_id}")
@@ -107,4 +119,4 @@ def worker_context(
             detail="Worker context not found.",
         )
 
-    return context
+    return to_jsonable(context)

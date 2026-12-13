@@ -9,8 +9,10 @@ from backend.app.api import (
     decision,
     health,
     incidents,
+    machines,
     permits,
     reasoning,
+    zones,
 )
 
 api_router = APIRouter()
@@ -69,4 +71,12 @@ api_router.include_router(
 
 api_router.include_router(
     permits.router,
+)
+
+api_router.include_router(
+    machines.router,
+)
+
+api_router.include_router(
+    zones.router,
 )
